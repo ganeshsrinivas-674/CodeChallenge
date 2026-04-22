@@ -1,0 +1,22 @@
+---
+- hosts: k3s
+  become: yes
+  tasks:
+    - name: Install dependencies
+      yum:
+        name: "{{ item }}"
+        state: present
+      loop:
+        - curl
+        - wget
+
+    - name: Install k3s (latest stable)
+      shell: curl -sfL https://get.k3s.io | sh -
+
+    - name: Verify k3s installation
+      command: kubectl get nodes
+      register: result
+
+    - debug:
+        var: result.stdout
+
